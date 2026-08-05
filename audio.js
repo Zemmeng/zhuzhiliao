@@ -30,6 +30,10 @@
 
     /** 初始化（需在用户手势里调用一次以解锁自动播放限制） */
     ensure() {
+      // iOS 17+：申请 playback 音频会话，否则静音拨键会把 Web Audio 压掉
+      if (navigator.audioSession) {
+        try { navigator.audioSession.type = 'playback'; } catch (_) { /* 忽略 */ }
+      }
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         this.ctx = new AC();

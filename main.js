@@ -104,33 +104,71 @@
 
   // ---------------------------------------------------------------- 输入
 
+  // 声音解锁：iOS 只认 touchend/click 这类「抬起」手势，所以不能挂在 pointerdown 上；
+  // 而且要等 AudioContext 真正 running 才隐藏提示，解锁失败下次手势会再试
+  const UNLOCK_EVENTS = ['pointerup', 'touchend', 'click', 'keydown'];
   function unlockAudio() {
     ZhiliaoAudio.ensure();
-    hintEl.classList.add('gone');
+    const actx = ZhiliaoAudio.ctx;
+    if (!actx) return;
+    const settle = () => {
+      if (actx.state !== 'running') return;
+      hintEl.classList.add('gone');
+      UNLOCK_EVENTS.forEach((t) => window.removeEventListener(t, unlockAudio));
+    };
+    settle();
+    actx.resume().then(settle).catch(() => {});
   }
-  window.addEventListener('pointerdown', unlockAudio, { once: false });
+  UNLOCK_EVENTS.forEach((t) => window.addEventListener(t, unlockAudio));
+  // 从后台或来电打断回来时，把声音接回来
+  document.addEventListener('visibilitychange', () => {
+    const actx = ZhiliaoAudio.ctx;
+    if (!document.hidden && actx && actx.state !== 'running') actx.resume().catch(() => {});
+  });
 
-  canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture(e.pointerId);
+  function pressAt(x, y) {
     canvas.classList.add('grabbing');
     state.pointerDown = true;
     state.everTouched = true;
-    state.pointer.x = e.clientX;
-    state.pointer.y = e.clientY;
+    state.pointer.x = x;
+    state.pointer.y = y;
     if (state.mode !== 'hand') setMode('hand');
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    state.pointer.x = e.clientX;
-    state.pointer.y = e.clientY;
-  });
-  canvas.addEventListener('pointerup', () => {
+  }
+  function moveTo(x, y) {
+    state.pointer.x = x;
+    state.pointer.y = y;
+  }
+  function release() {
     state.pointerDown = false;
     canvas.classList.remove('grabbing');
-  });
-  canvas.addEventListener('pointercancel', () => {
-    state.pointerDown = false;
-    canvas.classList.remove('grabbing');
-  });
+  }
+
+  if (window.PointerEvent) {
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      pressAt(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointermove', (e) => moveTo(e.clientX, e.clientY));
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+  } else {
+    // 老内核（如微信内置浏览器）没有 Pointer Events，用 touch/mouse 补上
+    canvas.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches[0];
+      pressAt(t.clientX, t.clientY);
+      e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => {
+      const t = e.changedTouches[0];
+      moveTo(t.clientX, t.clientY);
+      e.preventDefault();
+    }, { passive: false });
+    canvas.addEventListener('touchend', release);
+    canvas.addEventListener('touchcancel', release);
+    canvas.addEventListener('mousedown', (e) => pressAt(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => { if (state.pointerDown) moveTo(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', release);
+  }
 
   // ---------------------------------------------------------------- 模式与按钮
 
