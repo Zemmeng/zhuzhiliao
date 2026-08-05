@@ -108,12 +108,13 @@
   // 而且要等 AudioContext 真正 running 才隐藏提示，解锁失败下次手势会再试
   const UNLOCK_EVENTS = ['pointerup', 'touchend', 'click', 'keydown'];
   function unlockAudio() {
+    // 手势已经给过了，提示就退场；万一这次没解锁成功，后续手势会继续悄悄重试
+    hintEl.classList.add('gone');
     ZhiliaoAudio.ensure();
     const actx = ZhiliaoAudio.ctx;
     if (!actx) return;
     const settle = () => {
       if (actx.state !== 'running') return;
-      hintEl.classList.add('gone');
       UNLOCK_EVENTS.forEach((t) => window.removeEventListener(t, unlockAudio));
     };
     settle();

@@ -103,6 +103,10 @@ html, body {
   color: #8a9a76;
   pointer-events: auto;
 }
+.credit .ver {
+  font-size: 10px;
+  opacity: 0.6;
+}
 
 .hint {
   position: fixed;
@@ -119,7 +123,13 @@ html, body {
   animation: breathe 2s ease-in-out infinite;
   transition: opacity 0.4s;
 }
-.hint.gone { opacity: 0; }
+.hint.gone {
+  /* 必须停掉动画：无限循环的 animation 会覆盖这里的 opacity */
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0s 0.4s;
+}
 
 @keyframes breathe {
   0%, 100% { opacity: 0.75; }
