@@ -8,6 +8,8 @@
 
 **🎮 在线玩：https://wawazhiliao.com** （备用：https://zemmeng.github.io/zhuzhiliao/ ）
 
+<p align="center"><img src="docs/screenshot.png" width="560" alt="六只竹知了同时甩起来，哇声一片"></p>
+
 ## 怎么玩
 
 - 🖱️ **电脑**：按住鼠标，画圈，甩起来
@@ -42,6 +44,10 @@ python3 -m http.server 4173
 ## 背景小知识
 
 竹知了本是小众的传统手工玩具，2025 年底因为一场"投诉风波"意外走红，销量翻了几十倍，也让更多人重新认识了这件老玩具。本项目只关心玩具本身：把松香、细绳和竹筒的快乐开源给所有人。
+
+## 参与贡献
+
+欢迎提 Issue 和 PR！上手指南、代码地图和现成的点子清单见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 许可
 
