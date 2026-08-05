@@ -6,6 +6,8 @@
 
 这个项目把它搬进了浏览器：**纯前端、零依赖、无任何音频素材**，声音完全由 Web Audio 按真实发声原理实时合成。
 
+**🎮 在线玩：https://wawazhiliao.com** （备用：https://zemmeng.github.io/zhuzhiliao/ ）
+
 ## 怎么玩
 
 - 🖱️ **电脑**：按住鼠标，画圈，甩起来
