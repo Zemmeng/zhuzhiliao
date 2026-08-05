@@ -121,10 +121,16 @@
     actx.resume().then(settle).catch(() => {});
   }
   UNLOCK_EVENTS.forEach((t) => window.addEventListener(t, unlockAudio));
-  // 从后台或来电打断回来时，把声音接回来
+  // 切后台立即挂起声音（渲染循环会暂停，但音频线程不会，风声底噪会一直响）；
+  // 回到前台（或来电打断结束）再接上
   document.addEventListener('visibilitychange', () => {
     const actx = ZhiliaoAudio.ctx;
-    if (!document.hidden && actx && actx.state !== 'running') actx.resume().catch(() => {});
+    if (!actx) return;
+    if (document.hidden) {
+      if (actx.state === 'running') actx.suspend().catch(() => {});
+    } else if (actx.state !== 'running') {
+      actx.resume().catch(() => {});
+    }
   });
 
   function pressAt(x, y) {
